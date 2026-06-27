@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 // Import routes
@@ -67,6 +68,27 @@ app.use('/api/admin', adminRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/images', imagesRouter);
 
+// Serve the built frontend (single-service deployment, e.g. Zeabur)
+const FRONTEND_DIST = process.env.FRONTEND_DIST || path.join(__dirname, 'public');
+const FRONTEND_INDEX = path.join(FRONTEND_DIST, 'index.html');
+
+if (fs.existsSync(FRONTEND_INDEX)) {
+  app.use(express.static(FRONTEND_DIST));
+
+  // SPA fallback: any non-API GET request returns the frontend entrypoint
+  app.get(/^(?!\/(api|health|uploads)).*/, (req, res) => {
+    res.sendFile(FRONTEND_INDEX);
+  });
+}
+
+// API 404 handler
+app.use((req, res) => {
+  res.status(404).json({
+    ok: false,
+    message: 'Route not found'
+  });
+});
+
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error('Error:', err);
@@ -74,14 +96,6 @@ app.use((err, req, res, next) => {
     ok: false,
     message: err.message || 'Internal server error',
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
-  });
-});
-
-// 404 handler
-app.use((req, res) => {
-  res.status(404).json({
-    ok: false,
-    message: 'Route not found'
   });
 });
 

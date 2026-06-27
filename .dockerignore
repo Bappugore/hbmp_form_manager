@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+.git
+.gitignore
+**/.env
+**/.env.*
+backend/credentials
+backend/.oauth-tokens.json
+backend/uploads
+*.md
+*.mkv

@@ -1,5 +1,6 @@
 import { google } from 'googleapis';
 import dotenv from 'dotenv';
+import { createServiceAccountAuth } from './serviceAccountAuth.js';
 
 dotenv.config();
 
@@ -21,14 +22,11 @@ class GoogleSheetsService {
 
     async initialize() {
         try {
-            // Create auth client from service account
-            this.auth = new google.auth.GoogleAuth({
-                keyFile: process.env.GOOGLE_APPLICATION_CREDENTIALS,
-                scopes: [
-                    'https://www.googleapis.com/auth/spreadsheets',
-                    'https://www.googleapis.com/auth/drive.file',
-                ],
-            });
+            // Create auth client from service account (env JSON or key file)
+            this.auth = createServiceAccountAuth([
+                'https://www.googleapis.com/auth/spreadsheets',
+                'https://www.googleapis.com/auth/drive.file',
+            ]);
 
             this.sheets = google.sheets({ version: 'v4', auth: this.auth });
             console.log('✅ Google Sheets API initialized');

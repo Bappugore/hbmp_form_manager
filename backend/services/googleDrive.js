@@ -2,6 +2,7 @@ import { google } from 'googleapis';
 import dotenv from 'dotenv';
 import { Readable } from 'stream';
 import oauth2Service from './oauth2.js';
+import { createServiceAccountAuth } from './serviceAccountAuth.js';
 
 dotenv.config();
 
@@ -15,14 +16,11 @@ class GoogleDriveService {
 
     async initialize() {
         try {
-            // Create auth client from service account (fallback)
-            this.auth = new google.auth.GoogleAuth({
-                keyFile: process.env.GOOGLE_APPLICATION_CREDENTIALS,
-                scopes: [
-                    'https://www.googleapis.com/auth/drive.file',
-                    'https://www.googleapis.com/auth/drive',
-                ],
-            });
+            // Create auth client from service account (env JSON or key file)
+            this.auth = createServiceAccountAuth([
+                'https://www.googleapis.com/auth/drive.file',
+                'https://www.googleapis.com/auth/drive',
+            ]);
 
             this.drive = google.drive({ version: 'v3', auth: this.auth });
             console.log('✅ Google Drive API initialized (Service Account)');
